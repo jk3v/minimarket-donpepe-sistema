@@ -11,19 +11,11 @@ public class Usuario {
     private boolean bloqueado;
     private boolean activo;
 
-    public Usuario(int id, String username, String passwordHash, String salt,
-                   String nombreCompleto, RolUsuario rol) {
-        this.id = id;
-        this.username = username;
-        this.passwordHash = passwordHash;
-        this.salt = salt;
-        this.nombreCompleto = nombreCompleto;
-        this.rol = rol;
-        this.intentosFallidos = 0;
-        this.bloqueado = false;
-        this.activo = true;
+    public Usuario(int id, String username, String passwordHash, String salt, String nombreCompleto, RolUsuario rol) {
+        this.id = id; this.username = username; this.passwordHash = passwordHash;
+        this.salt = salt; this.nombreCompleto = nombreCompleto; this.rol = rol;
+        this.intentosFallidos = 0; this.bloqueado = false; this.activo = true;
     }
-
     public int getId() { return id; }
     public String getUsername() { return username; }
     public String getPasswordHash() { return passwordHash; }
@@ -31,9 +23,9 @@ public class Usuario {
     public String getNombreCompleto() { return nombreCompleto; }
     public RolUsuario getRol() { return rol; }
     public int getIntentosFallidos() { return intentosFallidos; }
-    public void setIntentosFallidos(int intentosFallidos) { this.intentosFallidos = intentosFallidos; }
+    public void setIntentosFallidos(int v) { this.intentosFallidos = v; }
     public boolean isBloqueado() { return bloqueado; }
-    public void setBloqueado(boolean bloqueado) { this.bloqueado = bloqueado; }
+    public void setBloqueado(boolean v) { this.bloqueado = v; }
     public boolean isActivo() { return activo; }
-    public void setActivo(boolean activo) { this.activo = activo; }
+    public void setActivo(boolean v) { this.activo = v; }
 }

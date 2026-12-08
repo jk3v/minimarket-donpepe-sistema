@@ -2,102 +2,72 @@ package pe.com.donpepe.minimarket.service;
 
 import com.google.common.base.Preconditions;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import pe.com.donpepe.minimarket.dao.TurnoCajaDao;
 import pe.com.donpepe.minimarket.model.TurnoCaja;
-
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
-/**
- * Servicio de Apertura de Turno, Arqueo Ciego, Cierre Diario e Informe Z (RF-02, RF-11, RF-12, RNF-08).
- * Autor: Equipo de Desarrollo / DevTeam
- */
 public class ArqueoCajaService {
     private static final Logger log = LoggerFactory.getLogger(ArqueoCajaService.class);
-    private static final double TOLERANCIA_DESCUADRE_SOLES = 2.00;
-
+    private static final double TOLERANCIA_SOLES = 2.00;
     private final TurnoCajaDao turnoDao;
 
-    public ArqueoCajaService(TurnoCajaDao turnoDao) {
-        this.turnoDao = Preconditions.checkNotNull(turnoDao, "TurnoCajaDao requerido");
+    public ArqueoCajaService(TurnoCajaDao turnoDao) { this.turnoDao = Preconditions.checkNotNull(turnoDao); }
+
+    public TurnoCaja abrirTurnoCaja(String cajero, double fondo) {
+        Preconditions.checkArgument(StringUtils.isNotBlank(cajero) && fondo >= 0, "Datos de apertura invalidos");
+        Preconditions.checkState(turnoDao.obtenerTurnoAbierto().isEmpty(), "Ya existe un turno de caja abierto");
+        TurnoCaja t = turnoDao.abrirTurno(cajero, fondo);
+        log.info("Turno #{} abierto por {} con fondo S/. {}", t.getId(), cajero, fondo);
+        return t;
     }
 
-    public TurnoCaja abrirTurnoCaja(String cajeroUsername, double fondoInicial) {
-        Preconditions.checkArgument(StringUtils.isNotBlank(cajeroUsername), "El usuario de cajero es obligatorio");
-        Preconditions.checkArgument(fondoInicial >= 0, "El fondo de caja inicial no puede ser negativo");
-        Preconditions.checkState(turnoDao.obtenerTurnoAbierto().isEmpty(), "Ya existe un turno de caja abierto en curso");
+    public Optional<TurnoCaja> obtenerTurnoActivo() { return turnoDao.obtenerTurnoAbierto(); }
 
-        TurnoCaja turno = turnoDao.abrirTurno(cajeroUsername, fondoInicial);
-        log.info("Turno de Caja #{} abierto por {} con fondo inicial S/. {}", turno.getId(), cajeroUsername, fondoInicial);
-        return turno;
-    }
-
-    public Optional<TurnoCaja> obtenerTurnoActivo() {
-        return turnoDao.obtenerTurnoAbierto();
-    }
-
-    public TurnoCaja ejecutarArqueoYCierreTurno(double efectivoRealContado, String justificacion) {
-        TurnoCaja turno = turnoDao.obtenerTurnoAbierto()
-                .orElseThrow(() -> new IllegalStateException("No existe un turno abierto para realizar arqueo"));
-
-        Preconditions.checkArgument(efectivoRealContado >= 0, "El efectivo fisico contado no puede ser negativo");
-
-        double esperado = turno.getEfectivoEsperadoEnCaja();
-        double diferencia = Math.round((efectivoRealContado - esperado) * 100.0) / 100.0;
-
-        if (Math.abs(diferencia) > TOLERANCIA_DESCUADRE_SOLES && StringUtils.isBlank(justificacion)) {
-            log.warn("RF-11 Alerta de Descuadre: Esperado=S/.{} Contado=S/.{} Diferencia=S/.{} sin justificacion",
-                    esperado, efectivoRealContado, diferencia);
-            throw new IllegalArgumentException(String.format(
-                    "RF-11 Violado: Existe un descuadre de S/. %.2f (> S/. 2.00). Es obligatorio registrar una justificacion formal.",
-                    diferencia));
+    public TurnoCaja ejecutarArqueoYCierreTurno(double efectivoReal, String justificacion) {
+        TurnoCaja t = turnoDao.obtenerTurnoAbierto().orElseThrow(() -> new IllegalStateException("No hay un turno abierto para cerrar."));
+        Preconditions.checkArgument(efectivoReal >= 0, "El efectivo contado no puede ser negativo.");
+        double diff = Math.round((efectivoReal - t.getEfectivoEsperadoEnCaja()) * 100.0) / 100.0;
+        if (Math.abs(diff) > TOLERANCIA_SOLES && StringUtils.isBlank(justificacion)) {
+            log.warn("Descuadre de S/. {} sin justificacion", diff);
+            throw new IllegalArgumentException("Existe un descuadre de S/. " + String.format("%.2f", diff) + " (mayor a S/. 2.00). Ingrese una justificacion.");
         }
-
-        turno.setEfectivoContadoReal(efectivoRealContado);
-        turno.setDiferenciaArqueo(diferencia);
-        turno.setJustificacionDescuadre(StringUtils.defaultIfBlank(justificacion, "Cuadre conforme dentro de tolerancia"));
-        turno.setFechaCierre(LocalDateTime.now());
-        turno.setAbierto(false);
-        turnoDao.actualizarTurno(turno);
-
-        // Ejecutar respaldo automatico de la BD SQLite al cierre (RF-12, RNF-08)
-        String backupPath = turnoDao.generarRespaldoBaseDatosLocal();
-        log.info("Cierre de Turno #{} completado (Informe Z emitido). Diferencia=S/.{} Backup={}",
-                turno.getId(), diferencia, backupPath);
-        return turno;
+        t.setEfectivoContadoReal(efectivoReal);
+        t.setDiferenciaArqueo(diff);
+        t.setJustificacionDescuadre(StringUtils.defaultIfBlank(justificacion, "Cuadre conforme"));
+        t.setFechaCierre(LocalDateTime.now());
+        t.setAbierto(false);
+        turnoDao.actualizarTurno(t);
+        String backup = turnoDao.generarRespaldoBaseDatosLocal();
+        log.info("Turno #{} cerrado. Diferencia=S/.{} Backup={}", t.getId(), diff, backup);
+        return t;
     }
 
     public String generarInformeZTermico(TurnoCaja t) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("==========================================\n");
-        sb.append("     INFORME Z - CIERRE DIARIO DE CAJA    \n");
-        sb.append("   MINIMARKET Y COMERCIAL DON PEPE EIRL   \n");
-        sb.append("==========================================\n");
-        sb.append("TURNO NRO: #").append(t.getId()).append(" | CAJERO: ").append(t.getCajeroUsername()).append("\n");
-        sb.append("APERTURA:  ").append(t.getFechaApertura().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))).append("\n");
-        if (t.getFechaCierre() != null) {
-            sb.append("CIERRE:    ").append(t.getFechaCierre().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))).append("\n");
-        }
-        sb.append("------------------------------------------\n");
-        sb.append(String.format(" (+) FONDO INICIAL DE CAJA:  S/. %8.2f\n", t.getFondoInicial()));
-        sb.append(String.format(" (+) VENTAS EN EFECTIVO:     S/. %8.2f\n", t.getTotalEfectivoVentas()));
-        sb.append(String.format(" (+) ABONOS FIADOS EFECTIVO: S/. %8.2f\n", t.getTotalAmortizacionesEfectivo()));
-        sb.append("------------------------------------------\n");
-        sb.append(String.format(" (=) EFECTIVO ESPERADO CAJA: S/. %8.2f\n", t.getEfectivoEsperadoEnCaja()));
-        sb.append(String.format(" (x) EFECTIVO REAL CONTADO:  S/. %8.2f\n", t.getEfectivoContadoReal()));
-        sb.append(String.format(" (D) DIFERENCIA DE ARQUEO:   S/. %+8.2f\n", t.getDiferenciaArqueo()));
-        sb.append("------------------------------------------\n");
-        sb.append(" OTROS MEDIOS DE COBRO Y CREDITO:\n");
-        sb.append(String.format("  • Billeteras (Yape/Plin):  S/. %8.2f\n", t.getTotalYapePlin()));
-        sb.append(String.format("  • Tarjetas POS (Izipay):   S/. %8.2f\n", t.getTotalTarjeta()));
-        sb.append(String.format("  • Creditos Otorgados:      S/. %8.2f\n", t.getTotalCreditoFiado()));
-        sb.append("------------------------------------------\n");
-        sb.append("OBS: ").append(StringUtils.defaultString(t.getJustificacionDescuadre(), "Sin observaciones")).append("\n");
-        sb.append("BACKUP LOCAL SQLITE: VERIFICADO (OK)\n");
-        sb.append("==========================================\n");
-        return sb.toString();
+        return "========================================\n" +
+               "       INFORME Z - CIERRE DE CAJA       \n" +
+               "     MINIMARKET DON PEPE E.I.R.L.       \n" +
+               "========================================\n" +
+               "TURNO #" + t.getId() + "  |  CAJERO: " + t.getCajeroUsername() + "\n" +
+               "APERTURA: " + t.getFechaApertura().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) + "\n" +
+               (t.getFechaCierre() != null ? "CIERRE:   " + t.getFechaCierre().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) + "\n" : "ESTADO:   EN CURSO\n") +
+               "----------------------------------------\n" +
+               String.format("FONDO INICIAL:             S/. %8.2f\n", t.getFondoInicial()) +
+               String.format("VENTAS EN EFECTIVO:        S/. %8.2f\n", t.getTotalEfectivoVentas()) +
+               String.format("ABONOS EN EFECTIVO:        S/. %8.2f\n", t.getTotalAmortizacionesEfectivo()) +
+               "----------------------------------------\n" +
+               String.format("EFECTIVO ESPERADO:         S/. %8.2f\n", t.getEfectivoEsperadoEnCaja()) +
+               String.format("EFECTIVO CONTADO:          S/. %8.2f\n", t.getEfectivoContadoReal()) +
+               String.format("DIFERENCIA:                S/. %+8.2f\n", t.getDiferenciaArqueo()) +
+               "----------------------------------------\n" +
+               String.format("YAPE / PLIN:               S/. %8.2f\n", t.getTotalYapePlin()) +
+               String.format("TARJETA POS:               S/. %8.2f\n", t.getTotalTarjeta()) +
+               String.format("VENTAS AL FIADO:           S/. %8.2f\n", t.getTotalCreditoFiado()) +
+               "----------------------------------------\n" +
+               "OBS: " + StringUtils.defaultString(t.getJustificacionDescuadre(), "-") + "\n" +
+               "RESPALDO LOCAL: " + (t.isAbierto() ? "Pendiente de cierre" : "Generado (.db.zip)") + "\n" +
+               "========================================\n";
     }
 }

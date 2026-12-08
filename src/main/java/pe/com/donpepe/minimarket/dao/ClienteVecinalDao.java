@@ -1,10 +1,6 @@
 package pe.com.donpepe.minimarket.dao;
-
-import pe.com.donpepe.minimarket.model.AmortizacionCredito;
-import pe.com.donpepe.minimarket.model.ClienteVecinal;
-import java.util.List;
-import java.util.Optional;
-
+import pe.com.donpepe.minimarket.model.*;
+import java.util.*;
 public interface ClienteVecinalDao {
     Optional<ClienteVecinal> buscarPorDni(String dni);
     List<ClienteVecinal> listarClientes();

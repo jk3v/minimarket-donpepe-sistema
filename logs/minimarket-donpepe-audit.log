@@ -1,28 +1,37 @@
-2026-10-31 01:09:57.617 [main] INFO  SecurityService - Autenticacion exitosa para usuario=admin con rol=ADMINISTRADOR
-2026-10-31 01:09:57.641 [main] WARN  SecurityService - Contrasena incorrecta para usuario cajero_ana. Intento 1/3
-2026-10-31 01:09:57.669 [main] WARN  SecurityService - Contrasena incorrecta para usuario cajero_ana. Intento 2/3
-2026-10-31 01:09:57.689 [main] ERROR SecurityService - ALERTA DE SEGURIDAD: Usuario cajero_ana bloqueado tras 3 intentos fallidos
-2026-10-31 01:09:57.691 [main] ERROR SecurityService - Acceso denegado: Cuenta bloqueada por seguridad para el usuario cajero_ana
-2026-10-31 01:09:57.945 [main] INFO  ArqueoCajaService - Turno de Caja #1 abierto por admin con fondo inicial S/. 100.0
-2026-10-31 01:09:57.962 [main] INFO  InventarioPepsService - Descuento PEPS ejecutado: Lote=LOT-2026-Y01 Tomado=2 Restante=12
-2026-10-31 01:09:57.964 [main] INFO  InventarioPepsService - Descuento PEPS ejecutado: Lote=LOT-2026-A08 Tomado=1 Restante=31
-2026-10-31 01:09:57.970 [main] INFO  VentaPosService - Venta Transaccional Exitosa: Comprobante=B001-000001 Total=S/.21.8 Efectivo=S/.11.8 YapePlin=S/.10.0 Fiado=S/.0.0 Vuelto=S/.3.2
-2026-10-31 01:09:57.999 [main] INFO  ArqueoCajaService - Turno de Caja #1 abierto por admin con fondo inicial S/. 100.0
-2026-10-31 01:09:58.006 [main] WARN  CreditoVecinalService - RF-08 Bloqueo de Tope de Credito: DNI=****9384 DeudaActual=S/.112.0 IntentoFiado=S/.15.0 Limite=S/.120.0
-2026-10-31 01:09:58.013 [main] INFO  CreditoVecinalService - Amortizacion registrada (RF-09): DNI=****9384 Abono=S/.50.0 SaldoAnterior=S/.112.0 SaldoRestante=S/.62.0
-2026-10-31 01:09:58.015 [main] INFO  CreditoVecinalService - Cargo de fiado vecinal autorizado: DNI=****9384 Monto=S/.15.0 NuevoSaldoDeudor=S/.77.0
-2026-10-31 01:09:58.043 [main] WARN  InventarioPepsService - MERMA REGISTRADA (RF-10): Lote=LOT-2026-Q04 Producto='Queso Edam Bonle Tajadas 250g' Cant=2 Perdida=S/.14.4 Motivo='Empaque danado en refrigeradora'
-2026-10-31 01:09:58.068 [main] INFO  ArqueoCajaService - Turno de Caja #1 abierto por admin con fondo inicial S/. 150.0
-2026-10-31 01:09:58.072 [main] WARN  ArqueoCajaService - RF-11 Alerta de Descuadre: Esperado=S/.150.0 Contado=S/.140.0 Diferencia=S/.-10.0 sin justificacion
-2026-10-31 01:09:58.085 [main] INFO  SqliteDataStore - Respaldo local automatico generado exitosamente en: /tmp/minimarket-donpepe-system/backups_sqlite/minimarket_donpepe_backup_20261031_010958.db.zip
-2026-10-31 01:09:58.090 [main] INFO  ArqueoCajaService - Cierre de Turno #1 completado (Informe Z emitido). Diferencia=S/.-10.0 Backup=/tmp/minimarket-donpepe-system/backups_sqlite/minimarket_donpepe_backup_20261031_010958.db.zip
-2026-10-31 01:09:58.142 [main] INFO  ExcelReportExporterService - Reporte Excel (.xlsx) generado con Apache POI en: /tmp/minimarket-donpepe-system/target/test_reporte_donpepe.xlsx
-2026-10-31 01:09:58.355 [main] INFO  MainApplication - Iniciando Sistema de Gestion Comercial Minimarket Don Pepe E.I.R.L. (Java 17 MVC + DAO + SOLID)
-2026-10-31 01:09:58.785 [main] INFO  SecurityService - Autenticacion exitosa para usuario=admin con rol=ADMINISTRADOR
-2026-10-31 01:09:58.788 [main] INFO  ArqueoCajaService - Turno de Caja #1 abierto por admin con fondo inicial S/. 150.0
-2026-10-31 01:09:58.860 [main] INFO  CreditoVecinalService - Cargo de fiado vecinal autorizado: DNI=****1024 Monto=S/.4.6 NuevoSaldoDeudor=S/.90.1
-2026-10-31 01:09:58.862 [main] INFO  InventarioPepsService - Descuento PEPS ejecutado: Lote=LOT-2026-Y01 Tomado=2 Restante=12
-2026-10-31 01:09:58.864 [main] INFO  InventarioPepsService - Descuento PEPS ejecutado: Lote=LOT-2026-L10 Tomado=3 Restante=45
-2026-10-31 01:09:58.868 [main] INFO  VentaPosService - Venta Transaccional Exitosa: Comprobante=B001-000001 Total=S/.24.6 Efectivo=S/.15.0 YapePlin=S/.5.0 Fiado=S/.4.6 Vuelto=S/.5.0
-2026-10-31 01:09:58.927 [main] INFO  ExcelReportExporterService - Reporte Excel (.xlsx) generado con Apache POI en: /tmp/minimarket-donpepe-system/reportes_excel/Reporte_Consolidado_DonPepe_2026.xlsx
-2026-10-31 01:09:58.928 [main] INFO  MainApplication - Reporte Excel Apache POI disponible en: /tmp/minimarket-donpepe-system/reportes_excel/Reporte_Consolidado_DonPepe_2026.xlsx
+2026-12-08 05:05:39.787 [main] INFO  SecurityService - Sesion iniciada: usuario=admin rol=ADMINISTRADOR
+2026-12-08 05:05:39.793 [main] WARN  SecurityService - Clave incorrecta para cajero_ana. Intento 1/3
+2026-12-08 05:05:39.797 [main] WARN  SecurityService - Clave incorrecta para cajero_ana. Intento 2/3
+2026-12-08 05:05:39.802 [main] ERROR SecurityService - Usuario cajero_ana bloqueado tras 3 intentos fallidos
+2026-12-08 05:05:39.803 [main] ERROR SecurityService - Acceso denegado: cuenta bloqueada para usuario cajero_ana
+2026-12-08 05:05:39.835 [main] INFO  ArqueoCajaService - Turno #1 abierto por admin con fondo S/. 100.0
+2026-12-08 05:05:39.839 [main] INFO  InventarioPepsService - Stock PEPS descontado: lote=LOT-2026-Y01 cant=2 restante=12
+2026-12-08 05:05:39.839 [main] INFO  InventarioPepsService - Stock PEPS descontado: lote=LOT-2026-A08 cant=1 restante=31
+2026-12-08 05:05:39.840 [main] INFO  VentaPosService - Venta registrada: B001-000001 total=S/.21.8 vuelto=S/.3.2
+2026-12-08 05:05:39.843 [main] INFO  ArqueoCajaService - Turno #1 abierto por admin con fondo S/. 100.0
+2026-12-08 05:05:39.844 [main] WARN  CreditoVecinalService - Tope de credito superado: DNI=****9384 deuda=S/.112.0 intento=S/.15.0 limite=S/.120.0
+2026-12-08 05:05:39.846 [main] INFO  CreditoVecinalService - Abono registrado: DNI=****9384 monto=S/.50.0 restante=S/.62.0
+2026-12-08 05:05:39.846 [main] INFO  CreditoVecinalService - Fiado cargado: DNI=****9384 monto=S/.15.0 saldo=S/.77.0
+2026-12-08 05:05:39.850 [main] WARN  InventarioPepsService - Merma registrada: lote=LOT-2026-Q04 cant=2 perdida=S/.14.4
+2026-12-08 05:05:39.853 [main] INFO  ArqueoCajaService - Turno #1 abierto por admin con fondo S/. 150.0
+2026-12-08 05:05:39.854 [main] WARN  ArqueoCajaService - Descuadre de S/. -10.0 sin justificacion
+2026-12-08 05:05:39.859 [main] INFO  SqliteDataStore - Respaldo generado: /tmp/minimarket-donpepe-demo/backups_sqlite/minimarket_donpepe_backup_20261208_050539.db.zip
+2026-12-08 05:05:39.859 [main] INFO  ArqueoCajaService - Turno #1 cerrado. Diferencia=S/.-10.0 Backup=/tmp/minimarket-donpepe-demo/backups_sqlite/minimarket_donpepe_backup_20261208_050539.db.zip
+2026-12-08 05:05:39.865 [main] INFO  ExcelReportExporterService - Reporte Excel exportado: /tmp/minimarket-donpepe-demo/target/test_reporte.xlsx
+2026-12-08 05:05:39.875 [main] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=12/1988 MB (0.6%) | Hilos=6 | Cache=0
+2026-12-08 00:07:38.276 [main] INFO  MainApplication - Iniciando Sistema Comercial - Minimarket Don Pepe E.I.R.L.
+2026-12-08 00:07:38.663 [main] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=4/3828 MB (0.1%) | Hilos=7 | Cache=0
+2026-12-08 00:07:39.318 [AWT-EventQueue-0] INFO  SecurityService - Sesion iniciada: usuario=admin rol=ADMINISTRADOR
+2026-12-08 00:07:39.320 [AWT-EventQueue-0] INFO  ArqueoCajaService - Turno #1 abierto por admin con fondo S/. 150.0
+2026-12-08 00:07:39.865 [AWT-EventQueue-0] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=3/3828 MB (0.08%) | Hilos=12 | Cache=0
+2026-12-08 00:07:39.933 [AWT-EventQueue-0] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=5/3828 MB (0.13%) | Hilos=12 | Cache=0
+2026-12-08 00:07:53.498 [AWT-EventQueue-0] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=9/3828 MB (0.24%) | Hilos=13 | Cache=1
+2026-12-08 00:07:54.042 [AWT-EventQueue-0] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=9/3828 MB (0.24%) | Hilos=13 | Cache=1
+2026-12-08 00:07:57.938 [AWT-EventQueue-0] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=11/3828 MB (0.29%) | Hilos=13 | Cache=2
+2026-12-08 00:07:58.106 [AWT-EventQueue-0] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=11/3828 MB (0.29%) | Hilos=13 | Cache=2
+2026-12-08 00:08:00.313 [AWT-EventQueue-0] INFO  InventarioPepsService - Stock PEPS descontado: lote=LOT-2026-L10 cant=1 restante=47
+2026-12-08 00:08:00.315 [AWT-EventQueue-0] INFO  InventarioPepsService - Stock PEPS descontado: lote=LOT-2026-L10 cant=1 restante=46
+2026-12-08 00:08:00.317 [AWT-EventQueue-0] INFO  InventarioPepsService - Stock PEPS descontado: lote=LOT-2026-R12 cant=1 restante=64
+2026-12-08 00:08:00.320 [AWT-EventQueue-0] INFO  InventarioPepsService - Stock PEPS descontado: lote=LOT-2026-R12 cant=1 restante=63
+2026-12-08 00:08:00.323 [AWT-EventQueue-0] INFO  VentaPosService - Venta registrada: B001-000001 total=S/.17.0 vuelto=S/.0.0
+2026-12-08 00:08:00.329 [AWT-EventQueue-0] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=11/3828 MB (0.29%) | Hilos=13 | Cache=2
+2026-12-08 00:08:00.350 [AWT-EventQueue-0] INFO  SystemHealthMonitorService - Monitor JVM [OPTIMO]: Heap=5/3828 MB (0.13%) | Hilos=13 | Cache=2

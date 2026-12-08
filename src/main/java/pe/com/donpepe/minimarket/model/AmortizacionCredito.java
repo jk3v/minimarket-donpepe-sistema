@@ -16,17 +16,10 @@ public class AmortizacionCredito {
     public AmortizacionCredito(int id, String dniCliente, int turnoId, LocalDateTime fechaHora,
                                double montoAbonado, String medioPago, double saldoAnterior,
                                double saldoRestante, String observacion) {
-        this.id = id;
-        this.dniCliente = dniCliente;
-        this.turnoId = turnoId;
-        this.fechaHora = fechaHora;
-        this.montoAbonado = montoAbonado;
-        this.medioPago = medioPago;
-        this.saldoAnterior = saldoAnterior;
-        this.saldoRestante = saldoRestante;
-        this.observacion = observacion;
+        this.id = id; this.dniCliente = dniCliente; this.turnoId = turnoId;
+        this.fechaHora = fechaHora; this.montoAbonado = montoAbonado; this.medioPago = medioPago;
+        this.saldoAnterior = saldoAnterior; this.saldoRestante = saldoRestante; this.observacion = observacion;
     }
-
     public int getId() { return id; }
     public String getDniCliente() { return dniCliente; }
     public int getTurnoId() { return turnoId; }

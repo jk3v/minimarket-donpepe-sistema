@@ -16,17 +16,10 @@ public class MermaInventario {
     public MermaInventario(int id, String codigoBarras, String nombreProducto, String numeroLote,
                            int cantidadBaja, String motivo, double costoPerdida,
                            String usuarioRegistro, LocalDateTime fechaHora) {
-        this.id = id;
-        this.codigoBarras = codigoBarras;
-        this.nombreProducto = nombreProducto;
-        this.numeroLote = numeroLote;
-        this.cantidadBaja = cantidadBaja;
-        this.motivo = motivo;
-        this.costoPerdida = costoPerdida;
-        this.usuarioRegistro = usuarioRegistro;
-        this.fechaHora = fechaHora;
+        this.id = id; this.codigoBarras = codigoBarras; this.nombreProducto = nombreProducto;
+        this.numeroLote = numeroLote; this.cantidadBaja = cantidadBaja; this.motivo = motivo;
+        this.costoPerdida = costoPerdida; this.usuarioRegistro = usuarioRegistro; this.fechaHora = fechaHora;
     }
-
     public int getId() { return id; }
     public String getCodigoBarras() { return codigoBarras; }
     public String getNombreProducto() { return nombreProducto; }

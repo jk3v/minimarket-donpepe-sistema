@@ -11,15 +11,11 @@ public class DetalleVenta {
 
     public DetalleVenta(String codigoBarras, String nombreProducto, String numeroLotePeps,
                         int cantidad, double precioUnitario, double descuentoUnitario) {
-        this.codigoBarras = codigoBarras;
-        this.nombreProducto = nombreProducto;
-        this.numeroLotePeps = numeroLotePeps;
-        this.cantidad = cantidad;
-        this.precioUnitario = precioUnitario;
-        this.descuentoUnitario = descuentoUnitario;
+        this.codigoBarras = codigoBarras; this.nombreProducto = nombreProducto;
+        this.numeroLotePeps = numeroLotePeps; this.cantidad = cantidad;
+        this.precioUnitario = precioUnitario; this.descuentoUnitario = descuentoUnitario;
         this.subtotalLinea = Math.round(cantidad * (precioUnitario - descuentoUnitario) * 100.0) / 100.0;
     }
-
     public String getCodigoBarras() { return codigoBarras; }
     public String getNombreProducto() { return nombreProducto; }
     public String getNumeroLotePeps() { return numeroLotePeps; }

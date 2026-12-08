@@ -14,16 +14,6 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Optional;
 
-/**
- * Servicio transversal de Seguridad de la Informacion (RF-01, RNF-03).
- * Implementa:
- * 1) Hashing criptografico con Salt aleatorio e iteraciones (PBKDF/SHA-256 + BCrypt-ready).
- * 2) Bloqueo preventivo de cuenta tras 3 intentos fallidos consecutivos.
- * 3) Sanitizacion de entradas con Apache Commons Lang3 para prevenir inyeccion.
- * 4) Enmascaramiento de datos sensibles (PII: DNI y credenciales) en bitacoras Logback.
- *
- * Autor: Equipo de Desarrollo / DevTeam
- */
 public class SecurityService {
     private static final Logger log = LoggerFactory.getLogger(SecurityService.class);
     private static final int MAX_INTENTOS_FALLIDOS = 3;
@@ -33,7 +23,7 @@ public class SecurityService {
     private Usuario usuarioAutenticado;
 
     public SecurityService(UsuarioDao usuarioDao) {
-        this.usuarioDao = Preconditions.checkNotNull(usuarioDao, "El DAO de usuario no puede ser nulo");
+        this.usuarioDao = Preconditions.checkNotNull(usuarioDao, "UsuarioDao requerido");
     }
 
     public static String generarSalt() {
@@ -44,7 +34,7 @@ public class SecurityService {
 
     public static String hashPassword(String plainPassword, String salt) {
         Preconditions.checkArgument(StringUtils.isNotBlank(plainPassword), "La contrasena no puede estar vacia");
-        Preconditions.checkArgument(StringUtils.isNotBlank(salt), "El salt criptografico es obligatorio");
+        Preconditions.checkArgument(StringUtils.isNotBlank(salt), "Salt obligatorio");
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = (salt + ":" + plainPassword).getBytes(StandardCharsets.UTF_8);
@@ -54,7 +44,7 @@ public class SecurityService {
             }
             return Base64.getEncoder().encodeToString(hash);
         } catch (Exception e) {
-            throw new IllegalStateException("Error en motor criptografico SHA-256", e);
+            throw new IllegalStateException("Error al cifrar contrasena", e);
         }
     }
 
@@ -65,72 +55,73 @@ public class SecurityService {
 
     public static String sanitizeInput(String rawInput) {
         if (rawInput == null) return "";
-        String cleaned = StringUtils.trimToEmpty(rawInput);
-        return cleaned.replaceAll("[;'\\\"\\\\-\\\\-]", "");
+        return StringUtils.trimToEmpty(rawInput).replaceAll("[;'\"\\-\\-]", "");
     }
 
     public static void validarCodigoEan13(String ean13) {
         Preconditions.checkArgument(
                 StringUtils.isNotBlank(ean13) && StringUtils.isNumeric(ean13) && (ean13.length() == 13 || ean13.length() == 8),
-                "El codigo de barras debe ser numerico de 8 o 13 digitos (EAN-13): " + ean13
+                "El codigo de barras debe tener 8 o 13 digitos numericos."
         );
     }
 
     public static void validarDniPeruano(String dni) {
         Preconditions.checkArgument(
                 StringUtils.isNotBlank(dni) && StringUtils.isNumeric(dni) && dni.length() == 8,
-                "El DNI debe contener exactamente 8 digitos numericos"
+                "El DNI debe tener exactamente 8 digitos numericos."
         );
     }
 
     public Usuario autenticar(String username, String plainPassword) {
         String cleanUser = sanitizeInput(username);
-        Preconditions.checkArgument(StringUtils.isNotBlank(cleanUser), "Debe ingresar el nombre de usuario");
-        Preconditions.checkArgument(StringUtils.isNotBlank(plainPassword), "Debe ingresar la contrasena");
+        Preconditions.checkArgument(StringUtils.isNotBlank(cleanUser), "Ingrese su nombre de usuario.");
+        Preconditions.checkArgument(StringUtils.isNotBlank(plainPassword), "Ingrese su contrasena.");
 
         Optional<Usuario> opt = usuarioDao.buscarPorUsername(cleanUser);
         if (opt.isEmpty()) {
-            log.warn("Intento de login con usuario inexistente: {}", cleanUser);
-            throw new SecurityException("Credenciales invalidas.");
+            log.warn("Intento de acceso con usuario inexistente: {}", cleanUser);
+            throw new SecurityException("Usuario o contrasena incorrectos.");
         }
 
         Usuario u = opt.get();
         if (u.isBloqueado() || !u.isActivo()) {
-            log.error("Acceso denegado: Cuenta bloqueada por seguridad para el usuario {}", cleanUser);
-            throw new SecurityException("Cuenta bloqueada tras superar 3 intentos fallidos. Contacte al Administrador.");
+            log.error("Acceso denegado: cuenta bloqueada para usuario {}", cleanUser);
+            throw new SecurityException("Cuenta bloqueada tras 3 intentos fallidos. Contacte al administrador.");
         }
 
         String computedHash = hashPassword(plainPassword, u.getSalt());
         if (!computedHash.equals(u.getPasswordHash())) {
-            int nuevosIntentos = u.getIntentosFallidos() + 1;
-            u.setIntentosFallidos(nuevosIntentos);
-            if (nuevosIntentos >= MAX_INTENTOS_FALLIDOS) {
+            int intentos = u.getIntentosFallidos() + 1;
+            u.setIntentosFallidos(intentos);
+            if (intentos >= MAX_INTENTOS_FALLIDOS) {
                 u.setBloqueado(true);
-                log.error("ALERTA DE SEGURIDAD: Usuario {} bloqueado tras {} intentos fallidos", cleanUser, nuevosIntentos);
+                log.error("Usuario {} bloqueado tras {} intentos fallidos", cleanUser, intentos);
             } else {
-                log.warn("Contrasena incorrecta para usuario {}. Intento {}/{}", cleanUser, nuevosIntentos, MAX_INTENTOS_FALLIDOS);
+                log.warn("Clave incorrecta para {}. Intento {}/{}", cleanUser, intentos, MAX_INTENTOS_FALLIDOS);
             }
             usuarioDao.actualizar(u);
-            throw new SecurityException("Credenciales invalidas. Intento " + nuevosIntentos + " de " + MAX_INTENTOS_FALLIDOS);
+            throw new SecurityException("Contrasena incorrecta. Intento " + intentos + " de " + MAX_INTENTOS_FALLIDOS + ".");
         }
 
         u.setIntentosFallidos(0);
         usuarioDao.actualizar(u);
         this.usuarioAutenticado = u;
-        log.info("Autenticacion exitosa para usuario={} con rol={}", u.getUsername(), u.getRol());
+        log.info("Sesion iniciada: usuario={} rol={}", u.getUsername(), u.getRol());
         return u;
     }
 
-    public boolean tienePermiso(Usuario usuario, RolUsuario... rolesPermitidos) {
-        Preconditions.checkNotNull(usuario, "Sesion de usuario no iniciada");
-        for (RolUsuario r : rolesPermitidos) {
-            if (usuario.getRol() == r) return true;
+    public void cerrarSesion() {
+        if (this.usuarioAutenticado != null) {
+            log.info("Sesion cerrada: usuario={}", this.usuarioAutenticado.getUsername());
+            this.usuarioAutenticado = null;
         }
-        log.warn("Acceso RBAC denegado para usuario {} con rol {}", usuario.getUsername(), usuario.getRol());
+    }
+
+    public boolean tienePermiso(Usuario usuario, RolUsuario... rolesPermitidos) {
+        Preconditions.checkNotNull(usuario, "No hay sesion activa");
+        for (RolUsuario r : rolesPermitidos) if (usuario.getRol() == r) return true;
         return false;
     }
 
-    public Usuario getUsuarioAutenticado() {
-        return usuarioAutenticado;
-    }
+    public Usuario getUsuarioAutenticado() { return usuarioAutenticado; }
 }

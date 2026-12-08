@@ -12,13 +12,9 @@ public class ClienteVecinal {
 
     public ClienteVecinal(int id, String dni, String nombresApellidos, String direccion,
                           String telefono, double limiteCredito, double deudaActual) {
-        this.id = id;
-        this.dni = dni;
-        this.nombresApellidos = nombresApellidos;
-        this.direccion = direccion;
-        this.telefono = telefono;
-        this.limiteCredito = limiteCredito;
-        this.deudaActual = deudaActual;
+        this.id = id; this.dni = dni; this.nombresApellidos = nombresApellidos;
+        this.direccion = direccion; this.telefono = telefono;
+        this.limiteCredito = limiteCredito; this.deudaActual = deudaActual;
         this.bloqueadoCredito = false;
     }
 
@@ -33,7 +29,7 @@ public class ClienteVecinal {
     public String getTelefono() { return telefono; }
     public double getLimiteCredito() { return limiteCredito; }
     public double getDeudaActual() { return deudaActual; }
-    public void setDeudaActual(double deudaActual) { this.deudaActual = Math.round(deudaActual * 100.0) / 100.0; }
+    public void setDeudaActual(double v) { this.deudaActual = Math.round(v * 100.0) / 100.0; }
     public boolean isBloqueadoCredito() { return bloqueadoCredito; }
-    public void setBloqueadoCredito(boolean bloqueadoCredito) { this.bloqueadoCredito = bloqueadoCredito; }
+    public void setBloqueadoCredito(boolean v) { this.bloqueadoCredito = v; }
 }

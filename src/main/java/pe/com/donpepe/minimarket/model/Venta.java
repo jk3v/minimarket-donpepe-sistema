@@ -25,24 +25,12 @@ public class Venta {
                  LocalDateTime fechaHora, double subtotalBase, double igv, double descuentoTotal, double total,
                  double montoEfectivo, double montoYapePlin, double montoTarjeta, double montoFiado,
                  double vuelto, List<DetalleVenta> items) {
-        this.id = id;
-        this.numeroComprobante = numeroComprobante;
-        this.turnoId = turnoId;
-        this.cajeroUsername = cajeroUsername;
-        this.dniCliente = dniCliente;
-        this.fechaHora = fechaHora;
-        this.subtotalBase = subtotalBase;
-        this.igv = igv;
-        this.descuentoTotal = descuentoTotal;
-        this.total = total;
-        this.montoEfectivo = montoEfectivo;
-        this.montoYapePlin = montoYapePlin;
-        this.montoTarjeta = montoTarjeta;
-        this.montoFiado = montoFiado;
-        this.vuelto = vuelto;
-        this.items = items;
+        this.id = id; this.numeroComprobante = numeroComprobante; this.turnoId = turnoId;
+        this.cajeroUsername = cajeroUsername; this.dniCliente = dniCliente; this.fechaHora = fechaHora;
+        this.subtotalBase = subtotalBase; this.igv = igv; this.descuentoTotal = descuentoTotal;
+        this.total = total; this.montoEfectivo = montoEfectivo; this.montoYapePlin = montoYapePlin;
+        this.montoTarjeta = montoTarjeta; this.montoFiado = montoFiado; this.vuelto = vuelto; this.items = items;
     }
-
     public int getId() { return id; }
     public String getNumeroComprobante() { return numeroComprobante; }
     public int getTurnoId() { return turnoId; }

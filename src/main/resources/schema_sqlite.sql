@@ -1,9 +1,3 @@
--- =================================================================================
--- ESQUEMA RELACIONAL NORMALIZADO (3FN) - MINIMARKET Y COMERCIAL DON PEPE E.I.R.L.
--- Motor: SQLite 3 (WAL Mode, Transacciones ACID 100% Offline)
--- Autor: Equipo de Desarrollo / DevTeam
--- =================================================================================
-
 PRAGMA foreign_keys = ON;
 PRAGMA journal_mode = WAL;
 
@@ -30,7 +24,6 @@ CREATE TABLE IF NOT EXISTS PRODUCTOS (
     stock_minimo INTEGER NOT NULL DEFAULT 5,
     activo INTEGER NOT NULL DEFAULT 1
 );
-
 CREATE INDEX IF NOT EXISTS idx_productos_ean13 ON PRODUCTOS(codigo_barras);
 
 CREATE TABLE IF NOT EXISTS LOTES_PRODUCTO (
@@ -45,7 +38,6 @@ CREATE TABLE IF NOT EXISTS LOTES_PRODUCTO (
     descuento_promocional DECIMAL(5,2) NOT NULL DEFAULT 0.00,
     FOREIGN KEY (codigo_barras) REFERENCES PRODUCTOS(codigo_barras)
 );
-
 CREATE INDEX IF NOT EXISTS idx_lotes_vencimiento ON LOTES_PRODUCTO(codigo_barras, fecha_vencimiento ASC);
 
 CREATE TABLE IF NOT EXISTS CLIENTES_VECINALES (
@@ -58,7 +50,6 @@ CREATE TABLE IF NOT EXISTS CLIENTES_VECINALES (
     deuda_actual DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     bloqueado_credito INTEGER NOT NULL DEFAULT 0
 );
-
 CREATE INDEX IF NOT EXISTS idx_clientes_dni ON CLIENTES_VECINALES(dni);
 
 CREATE TABLE IF NOT EXISTS TURNOS_CAJA (

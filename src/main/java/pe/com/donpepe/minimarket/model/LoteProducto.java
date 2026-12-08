@@ -13,29 +13,22 @@ public class LoteProducto {
     private int cantidadInicial;
     private int cantidadDisponible;
     private double costoUnitario;
-    private double descuentoPromocional; // porcentaje ej. 0.20 = 20%
+    private double descuentoPromocional;
 
     public LoteProducto(int id, String codigoBarras, String nombreProducto, String numeroLote,
                         LocalDate fechaIngreso, LocalDate fechaVencimiento,
                         int cantidadInicial, int cantidadDisponible, double costoUnitario) {
-        this.id = id;
-        this.codigoBarras = codigoBarras;
-        this.nombreProducto = nombreProducto;
-        this.numeroLote = numeroLote;
-        this.fechaIngreso = fechaIngreso;
-        this.fechaVencimiento = fechaVencimiento;
-        this.cantidadInicial = cantidadInicial;
-        this.cantidadDisponible = cantidadDisponible;
-        this.costoUnitario = costoUnitario;
+        this.id = id; this.codigoBarras = codigoBarras; this.nombreProducto = nombreProducto;
+        this.numeroLote = numeroLote; this.fechaIngreso = fechaIngreso;
+        this.fechaVencimiento = fechaVencimiento; this.cantidadInicial = cantidadInicial;
+        this.cantidadDisponible = cantidadDisponible; this.costoUnitario = costoUnitario;
         this.descuentoPromocional = 0.0;
     }
 
-    public long getDiasParaVencer(LocalDate fechaReferencia) {
-        return ChronoUnit.DAYS.between(fechaReferencia, fechaVencimiento);
-    }
+    public long getDiasParaVencer(LocalDate ref) { return ChronoUnit.DAYS.between(ref, fechaVencimiento); }
 
-    public EstadoSemaforoPeps calcularEstadoSemaforo(LocalDate fechaReferencia) {
-        long dias = getDiasParaVencer(fechaReferencia);
+    public EstadoSemaforoPeps calcularEstadoSemaforo(LocalDate ref) {
+        long dias = getDiasParaVencer(ref);
         if (dias <= 0) return EstadoSemaforoPeps.VENCIDO;
         if (dias < 15) return EstadoSemaforoPeps.ROJO;
         if (dias <= 30) return EstadoSemaforoPeps.AMARILLO;
@@ -50,8 +43,8 @@ public class LoteProducto {
     public LocalDate getFechaVencimiento() { return fechaVencimiento; }
     public int getCantidadInicial() { return cantidadInicial; }
     public int getCantidadDisponible() { return cantidadDisponible; }
-    public void setCantidadDisponible(int cantidadDisponible) { this.cantidadDisponible = cantidadDisponible; }
+    public void setCantidadDisponible(int v) { this.cantidadDisponible = v; }
     public double getCostoUnitario() { return costoUnitario; }
     public double getDescuentoPromocional() { return descuentoPromocional; }
-    public void setDescuentoPromocional(double descuentoPromocional) { this.descuentoPromocional = descuentoPromocional; }
+    public void setDescuentoPromocional(double v) { this.descuentoPromocional = v; }
 }
